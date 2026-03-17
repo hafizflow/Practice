@@ -9,11 +9,16 @@ import SwiftUI
 
 struct ContentView: View {
     var body: some View {
+        let demo = Image(.demo)
+        
         VStack {
-            Image(systemName: "globe")
-                .imageScale(.large)
-                .foregroundStyle(.tint)
-            Text("Hello, world!")
+            Image(.demo)
+                .resizable()
+                .scaledToFit()
+                
+            
+            
+            ShareLink(item: demo, preview: SharePreview("Demo", image: demo))
         }
         .padding()
     }
@@ -22,3 +27,7 @@ struct ContentView: View {
 #Preview {
     ContentView()
 }
+
+
+
+
