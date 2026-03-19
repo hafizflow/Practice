@@ -17,7 +17,6 @@ struct ContentView: View {
                 .scaledToFit()
                 
             
-            
             ShareLink(item: demo, preview: SharePreview("Demo", image: demo))
         }
         .padding()
@@ -27,7 +26,3 @@ struct ContentView: View {
 #Preview {
     ContentView()
 }
-
-
-
-

@@ -14,6 +14,7 @@ struct InstaFilter: View {
     @State private var processedImage: Image?
     @State private var filterIntensity: Double = 0.5
     @State private var selectedItem: PhotosPickerItem?
+    @State private var showFilters: Bool = false
     
     @State private var currentFilter = CIFilter.sepiaTone()
     let context = CIContext()
@@ -50,6 +51,9 @@ struct InstaFilter: View {
             }
             .padding([.horizontal, .bottom])
             .navigationTitle(Text("Insta Filter"))
+            .confirmationDialog("Show Filters", isPresented: $showFilters) {
+                
+            }
         }
     }
     

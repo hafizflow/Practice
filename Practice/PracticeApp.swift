@@ -11,7 +11,9 @@ import SwiftUI
 struct PracticeApp: App {
     var body: some Scene {
         WindowGroup {
-            ContentView()
+            RiseUpView()
+                .preferredColorScheme(.dark)
+                .tint(.white)
         }
     }
 }
