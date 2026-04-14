@@ -14,14 +14,15 @@ enum Tabs: String, CaseIterable, RawRepresentable {
 struct RiseUpView: View {
     @State private var isAddAlarmIsOpen: Bool = false
     @AppStorage("selectedTab") private var selectedTab: Tabs = .alarm
-
+    
+    @State private var toast: ToastData? = nil
+    
     var body: some View {
         TabView(selection: $selectedTab) {
             Tab("Alarm", systemImage: "alarm", value: Tabs.alarm) {
-                List {
-                    ForEach(1...100, id: \.self) {
-                        Text("\($0)")
-                    }
+                NavigationStack {
+                    Text("Alarm")
+                        .navigationTitle("Rise Up")
                 }
             }
             Tab("Timer", systemImage: "timer", value: Tabs.timer) {
@@ -31,8 +32,9 @@ struct RiseUpView: View {
         .tabBarMinimizeBehavior(.onScrollDown)
         .tabViewBottomAccessory { bottomAccessory }
         .sheet(isPresented: $isAddAlarmIsOpen) { AddAlarmView() }
+        .toast($toast)
     }
-
+    
     // TabViewBottomAccessory
     @ViewBuilder
     var bottomAccessory: some View {
@@ -48,7 +50,11 @@ struct RiseUpView: View {
                 .frame(maxWidth: .infinity)
             }
         case .timer:
-            Text("Timer")
+            Button("Show Toast") {
+                withAnimation {
+                    toast = ToastData(icon: "alarm.fill", title: "Alarm set • Rings in 1h 30m")
+                }
+            }
         }
     }
 }

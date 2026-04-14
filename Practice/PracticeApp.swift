@@ -11,7 +11,7 @@ import SwiftUI
 struct PracticeApp: App {
     var body: some Scene {
         WindowGroup {
-            RiseUpView()
+            CryptoApp()
                 .preferredColorScheme(.dark)
                 .tint(.white)
         }

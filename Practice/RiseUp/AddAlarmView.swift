@@ -8,12 +8,39 @@
 import AlarmKit
 import SwiftUI
 
+enum Weekday: Int, CaseIterable, Identifiable {
+    case sunday = 1, monday, tuesday, wednesday, thursday, friday, saturday
+    
+    var id: Int { rawValue }
+    
+    var label: String {
+        switch self {
+        case .sunday: "Sunday"
+        case .monday: "Monday"
+        case .tuesday: "Tuesday"
+        case .wednesday: "Wednesday"
+        case .thursday: "Thursday"
+        case .friday: "Friday"
+        case .saturday: "Saturday"
+        }
+    }
+    
+    var short: String { String(label.prefix(3)) }
+}
+
 struct AddAlarmView: View {
     @Environment(\.dismiss) var dismiss
     
     @State private var isValidAlarm: Bool = false
     @State private var isAuthorized: Bool = true
     @State private var scheduledDate: Date = .now
+    
+    @State private var isSnoozeOn: Bool = true
+    @State private var isSnoozeDurationTap: Bool = false
+    @State private var snoozeDuration: Int = 5
+    
+    @State private var selectedDays: Set<Weekday> = []
+    @State private var label: String = ""
     
     var body: some View {
         NavigationStack {
@@ -34,7 +61,7 @@ struct AddAlarmView: View {
                 Button("Cancel", systemImage: "multiply", role: .cancel) { dismiss() }
             }
             .safeAreaBar(edge: .bottom) {
-                DoneButton().disabled(isValidAlarm)
+                DoneButton().disabled(isValidAlarm).padding(.bottom, 8)
             }
         }
         .task {
@@ -78,18 +105,75 @@ struct AddAlarmView: View {
                 .frame(height: 200)
                 .labelsHidden()
             
-            Section("Addional") {
+            Section("Additional") {
+                // Repeat
+                NavigationLink {
+                    RepeatView(selectedDays: $selectedDays)
+                } label: {
+                    HStack {
+                        Text("Repeat")
+                        Spacer()
+                        Text(repeatLabel)
+                            .foregroundStyle(.secondary)
+                    }
+                }
                 
+                // Label
+                HStack {
+                    Text("Label")
+                    Spacer()
+                    TextField("RiseUp", text: $label)
+                        .multilineTextAlignment(.trailing)
+                }
+                
+                // Snooze
+                Toggle("Snooze", isOn: $isSnoozeOn.animation(.interactiveSpring))
+                    .tint(.gray)
+                
+                // Snooze Duration
+                if isSnoozeOn {
+                    Button { withAnimation(.easeOut)
+                        { isSnoozeDurationTap.toggle() }
+                    } label: {
+                        HStack {
+                            Text("Snooze Duration")
+                            Spacer()
+                            Text("\(snoozeDuration) min")
+                                .bold()
+                        }
+                    }
+                }
+                
+                if isSnoozeDurationTap && isSnoozeOn {
+                    Picker("Snooze Duration", selection: $snoozeDuration) {
+                        ForEach(1...15, id: \.self) { value in
+                            Text("\(value) min")
+                        }
+                    }
+                    .pickerStyle(.wheel)
+                    .labelsHidden()
+                    
+                }
             }
         }
+        .contentMargins(.bottom, 50)
+    }
+    
+    private var repeatLabel: String {
+        if selectedDays.isEmpty { return "Never" }
+        if selectedDays.count == 7 { return "Every Day" }
+        if selectedDays == [.saturday, .sunday] { return "Weekends" }
+        if selectedDays == [.monday, .tuesday, .wednesday, .thursday, .friday] { return "Weekdays" }
+        return selectedDays
+            .sorted { $0.rawValue < $1.rawValue }
+            .map { $0.short }
+            .joined(separator: ", ")
     }
     
     private func setAlarm() async throws {
         // Alarm
         let alert = AlarmPresentation.Alert(
             title: "Eggs are ready!",
-            //            secondaryButton: AlarmButton(text: "Repeat", textColor: .black, systemImageName: "repeat"),
-            //            secondaryButtonBehavior: .countdown
         )
         
         // Presentation
@@ -112,7 +196,6 @@ struct AddAlarmView: View {
         
         // Adding alarm to the system
         let _ = try await AlarmManager.shared.schedule(id: id, configuration: config)
-        print("Alarm set successfully")
     }
     
     private func checkAuthorize() async throws {
@@ -127,6 +210,37 @@ struct AddAlarmView: View {
         @unknown default:
             fatalError()
         }
+    }
+}
+
+
+struct RepeatView: View {
+    @Binding var selectedDays: Set<Weekday>
+    
+    var body: some View {
+        List {
+            ForEach(Weekday.allCases) { day in
+                Button {
+                    if selectedDays.contains(day) {
+                        selectedDays.remove(day)
+                    } else {
+                        selectedDays.insert(day)
+                    }
+                } label: {
+                    HStack {
+                        Text(day.label)
+                            .foregroundStyle(.primary)
+                        Spacer()
+                        if selectedDays.contains(day) {
+                            Image(systemName: "checkmark")
+                                .foregroundStyle(.white)
+                        }
+                    }
+                }
+            }
+        }
+        .navigationTitle("Repeat")
+        .navigationBarTitleDisplayMode(.inline)
     }
 }
 
